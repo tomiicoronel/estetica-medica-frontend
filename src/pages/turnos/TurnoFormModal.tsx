@@ -9,9 +9,11 @@ import { Button } from '../../components/ui/Button'
 import { CampoFecha } from '../../components/ui/CampoFecha'
 import { CampoHora } from '../../components/ui/CampoHora'
 import { Modal } from '../../components/ui/Modal'
+import { SelectorPaciente } from '../../components/ui/SelectorPaciente'
 import { esHoraValida } from '../../lib/fecha'
 import { formatearMonto } from '../../lib/formato'
 import { desplazarFin, sugerirFinTurno, validarRangoHorario } from '../../lib/horario'
+import { ordenarPorNombre } from '../../lib/orden'
 import type { LocalDateTime, TurnoResponse, UUID } from '../../types/api'
 
 interface Props {
@@ -88,14 +90,15 @@ export function TurnoFormModal({
   }, [turno, servicios.data])
 
   const listaServicios = useMemo(
-    () => [
-      ...(servicios.data ?? []).map((s) => ({ id: s.id, nombre: s.nombre, inactivo: false })),
-      ...serviciosInactivosDelTurno.map((s) => ({
-        id: s.servicioId,
-        nombre: s.nombre,
-        inactivo: true,
-      })),
-    ],
+    () =>
+      ordenarPorNombre([
+        ...(servicios.data ?? []).map((s) => ({ id: s.id, nombre: s.nombre, inactivo: false })),
+        ...serviciosInactivosDelTurno.map((s) => ({
+          id: s.servicioId,
+          nombre: s.nombre,
+          inactivo: true,
+        })),
+      ]),
     [servicios.data, serviciosInactivosDelTurno],
   )
 
@@ -255,29 +258,18 @@ export function TurnoFormModal({
     >
       <form id="form-turno" onSubmit={onSubmit} className="flex flex-col gap-[15px]">
         {mostrarSelectorPaciente && (
-          <div className="flex flex-col gap-[7px]">
-            <label htmlFor="turno-paciente" className="text-[13px] font-medium text-sage-800">
-              Paciente<span className="ml-1 text-clay-500">*</span>
-            </label>
-            <select
-              id="turno-paciente"
-              value={paciente}
-              onChange={(e) => setPaciente(e.target.value)}
-              className="w-full rounded-control border border-sand-300 bg-white px-[13px] py-[11px] text-sm"
-            >
-              <option value="">Elegí un paciente</option>
-              {activos.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre} {p.apellido}
-                </option>
-              ))}
-            </select>
-            {pacientes.data && activos.length === 0 && (
-              <span className="text-xs text-sand-700">
-                No tenés pacientes activos. Cargá uno antes de agendar.
-              </span>
-            )}
-          </div>
+          <SelectorPaciente
+            label="Paciente"
+            required
+            pacientes={activos}
+            value={paciente}
+            onChange={setPaciente}
+            ayuda={
+              pacientes.data && activos.length === 0
+                ? 'No tenés pacientes activos. Cargá uno antes de agendar.'
+                : undefined
+            }
+          />
         )}
 
         <div className="grid gap-[13px] app:grid-cols-3 app:gap-[15px]">
