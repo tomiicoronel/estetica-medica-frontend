@@ -1,14 +1,15 @@
 import { api, apiTexto, query } from '../client'
 import type { ServicioRequest, ServicioResponse, UUID } from '../../types/api'
+import { ordenarPorNombre } from '../../lib/orden'
 
-/** Activos y desactivados. No hay borrado físico de servicios. */
-export function listarServicios(): Promise<ServicioResponse[]> {
-  return api.get<ServicioResponse[]>('/api/servicios')
+/** Activos y desactivados, en orden alfabético. No hay borrado físico de servicios. */
+export async function listarServicios(): Promise<ServicioResponse[]> {
+  return ordenarPorNombre(await api.get<ServicioResponse[]>('/api/servicios'))
 }
 
-/** Los únicos que se pueden cargar en un turno nuevo. */
-export function listarServiciosActivos(): Promise<ServicioResponse[]> {
-  return api.get<ServicioResponse[]>('/api/servicios/activos')
+/** Los únicos que se pueden cargar en un turno nuevo, en orden alfabético. */
+export async function listarServiciosActivos(): Promise<ServicioResponse[]> {
+  return ordenarPorNombre(await api.get<ServicioResponse[]>('/api/servicios/activos'))
 }
 
 /**
